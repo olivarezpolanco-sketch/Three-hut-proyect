@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>TREE HUT — Proyecto Escolar • Simulación</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFF9F7',
+            peach: '#FFF1EE',
+            coral: '#FF5A5F',
+            vibrant: '#E83E8C',
+            apricot: '#FF9E7D',
+            charcoal: '#1D1A1A',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      height: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marquee 34s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Funde el fondo blanco de las fotos de producto para mostrar solo el envase */
+    .cutout-product {
+      mix-blend-mode: multiply;
+      filter: contrast(1.03) saturate(1.04);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .modal-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+  </style>
+</head>
+<body class="bg-cream text-charcoal font-sans antialiased selection:bg-coral/20 selection:text-vibrant flex flex-col">
+
+  <!-- Cinta superior editorial -->
+  <div class="bg-gradient-to-r from-vibrant via-coral to-apricot text-white py-2 overflow-hidden border-b border-vibrant/20 select-none">
+    <div class="animate-marquee text-[11px] font-extrabold uppercase tracking-[0.2em]">
+      <div class="flex items-center gap-8 px-4">
+        <span>Sin Parabenos</span>
+        <span>•</span>
+        <span>Sin Sulfatos</span>
+        <span>•</span>
+        <span>Manteca de Karité Certificada</span>
+        <span>•</span>
+        <span>20 Productos Reales • 4 Categorías</span>
+        <span>•</span>
+        <span>Proyecto Escolar • Simulación</span>
+        <span>•</span>
+      </div>
+      <div class="flex items-center gap-8 px-4" aria-hidden="true">
+        <span>Sin Parabenos</span>
+        <span>•</span>
+        <span>Sin Sulfatos</span>
+        <span>•</span>
+        <span>Manteca de Karité Certificada</span>
+        <span>•</span>
+        <span>20 Productos Reales • 4 Categorías</span>
+        <span>•</span>
+        <span>Proyecto Escolar • Simulación</span>
+        <span>•</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de navegación superior -->
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-coral/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3 sm:min-h-[5rem] flex flex-wrap items-center justify-between gap-3">
+      <button type="button" onclick="navigateTo('home')" class="text-left focus:outline-none group cursor-pointer">
+        <span class="font-display text-2xl sm:text-3xl font-extrabold tracking-widest text-vibrant block leading-none group-hover:text-coral transition-colors">
+          TREE HUT
+        </span>
+        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-charcoal/60 block mt-1">
+          Amazing Scents • Glowing Results
+        </span>
+      </button>
+
+      <div class="flex items-center flex-wrap gap-2 sm:gap-3">
+        <!-- Botones principales de navegación -->
+        <nav class="flex items-center gap-1 sm:gap-1.5 mr-1">
+          <button type="button" onclick="navigateTo('home')" id="nav-home" class="px-3.5 py-2 rounded-full text-xs font-extrabold transition cursor-pointer">
+            Inicio
+          </button>
+          <button type="button" onclick="navigateTo('products')" id="nav-products" class="px-3.5 py-2 rounded-full text-xs font-extrabold transition cursor-pointer">
+            Productos
+          </button>
+          <button type="button" onclick="navigateTo('howto')" id="nav-howto" class="px-3.5 py-2 rounded-full text-xs font-extrabold transition cursor-pointer">
+            Cómo Usarlo
+          </button>
+        </nav>
+
+        <!-- Enlace directo a Instagram (@theehut.project) -->
+        <a href="https://www.instagram.com/theehut.project?lqvp=MWt4c3NvN2wwZWl0Ng==" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-gradient-to-r hover:from-vibrant hover:to-coral text-charcoal hover:text-white border border-coral/30 text-[11px] sm:text-xs font-extrabold shadow-sm transition-all cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span>@theehut.project</span>
+        </a>
+
+        <!-- Distintivo Proyecto Escolar -->
+        <span class="px-3.5 py-2 rounded-full bg-peach border border-coral/35 text-vibrant text-[11px] sm:text-xs font-extrabold tracking-wide whitespace-nowrap">
+          Proyecto Escolar • Simulación
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-10">
+
+    <!-- =========================================================
+         ETAPA 1: PANTALLA DE INICIO (Portada editorial limpia)
+         ========================================================= -->
+    <section id="view-home" class="view-enter space-y-8 sm:space-y-10 pb-12">
+      <!-- Hero Editorial -->
+      <div class="relative rounded-[2rem] overflow-hidden bg-gradient-to-br from-peach via-white to-[#FFE4DE] border border-coral/20 shadow-xl shadow-vibrant/5 p-6 sm:p-10 lg:p-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-coral/25 text-vibrant text-xs font-extrabold uppercase tracking-widest shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-coral"></span>
+              Proyecto Escolar • Simulación • 20 Esenciales
+            </span>
+            <h1 class="font-display text-3xl sm:text-5xl lg:text-[3.3rem] font-extrabold text-charcoal leading-[1.1]">
+              Explora los Esenciales de <span class="text-transparent bg-clip-text bg-gradient-to-r from-vibrant via-coral to-apricot">Tree Hut</span>
+            </h1>
+            <p class="text-sm sm:text-base text-charcoal/75 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Descubre nuestra colección completa de 20 productos originales: 5 exfoliantes de azúcar real, 5 mantecas corporales batidas, 5 aceites hidratantes de afeitado y 5 geles de ducha espumosos enriquecidos con Manteca de Karité certificada.
+            </p>
+          </div>
+
+          <div class="lg:col-span-5 flex items-center justify-center">
+            <div class="relative w-full max-w-sm aspect-square rounded-[2rem] bg-gradient-to-tr from-peach via-[#FFF7F5] to-[#FFE2DC] border border-white flex items-center justify-center p-6 shadow-inner">
+              <img src="https://i5.walmartimages.com/seo/Tree-Hut-Shea-Sugar-Scrub-Moroccan-Rose-18oz_b153f431-06dc-4e4d-87cf-63f8491c1c47.3d2676c188a2dd475aad0f406ef683e4.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF"
+                alt="Tree Hut Moroccan Rose Shea Sugar Scrub"
+                data-fb-src="https://www.boozyshop.com/cdn/shop/files/tree-hut-shea-sugar-scrub-moroccan-rose-65382169870719.png?v=1745567111&width=900"
+                data-fb-title="MOROCCAN ROSE SCRUB"
+                data-fb-cat="Exfoliante • $10.99 USD"
+                onerror="handleRealImageError(this)"
+                class="cutout-product w-4/5 h-4/5 object-contain transform -rotate-3 hover:rotate-0 transition-transform duration-500" />
+              <img src="https://cdn.shopify.com/s/files/1/0859/0275/4068/files/tree-hut-bare-moisturizing-shave-oil-tropic-glow-65378762916223.png?v=1745567170&width=800"
+                alt="Tree Hut Tropic Glow Bare Moisturizing Shave Oil"
+                data-fb-src="https://www.boozyshop.com/cdn/shop/files/tree-hut-bare-moisturizing-shave-oil-tropic-glow-65378762916223.png?v=1745567170&width=900"
+                data-fb-title="TROPIC GLOW SHAVE OIL"
+                data-fb-cat="Rasurar • $11.99 USD"
+                onerror="handleRealImageError(this)"
+                class="cutout-product absolute -bottom-1 right-2 w-28 sm:w-32 h-28 sm:h-32 object-contain transform rotate-6" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOS TARJETAS TÁCTILES PRINCIPALES -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <!-- Tarjeta 1: Productos -->
+        <button type="button" onclick="navigateTo('products')"
+          class="group relative text-left rounded-[2rem] bg-gradient-to-br from-[#FFF6F5] via-peach to-[#FFDAD4] hover:from-[#FFF0EE] hover:to-[#FFCBC3] border-2 border-coral/25 hover:border-vibrant p-7 sm:p-10 shadow-lg hover:shadow-2xl hover:shadow-vibrant/15 transition-all duration-300 hover:-translate-y-1 cursor-pointer overflow-hidden flex flex-col justify-between min-h-[280px]">
+          <div class="flex items-start justify-between gap-4 relative z-10">
+            <span class="px-3.5 py-1 rounded-full bg-white/95 text-vibrant text-xs font-extrabold uppercase tracking-wider shadow-xs">
+              01 • Catálogo Oficial
+            </span>
+            <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-vibrant to-coral text-white flex items-center justify-center text-xl font-bold shadow-md group-hover:scale-110 transition-transform">
+              →
+            </span>
+          </div>
+
+          <div class="my-6 pr-28 sm:pr-36 relative z-10">
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-charcoal group-hover:text-vibrant transition-colors">
+              Productos
+            </h2>
+            <p class="text-sm sm:text-base text-charcoal/75 mt-2 leading-relaxed">
+              Explora los 20 productos reales de Tree Hut (5 exfoliantes, 5 hidratantes, 5 aceites de afeitado y 5 geles de ducha) uno por uno o en cuadrícula.
+            </p>
+          </div>
+
+          <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-coral group-hover:text-vibrant relative z-10">
+            <span>Entrar a Productos</span>
+            <span aria-hidden="true">→</span>
+          </div>
+
+          <div class="absolute bottom-3 right-3 sm:bottom-4 sm:right-5 w-28 h-28 sm:w-36 sm:h-36 flex items-center justify-center pointer-events-none">
+            <img src="https://i5.walmartimages.com/seo/Tree-Hut-Shea-Sugar-Scrub-Moroccan-Rose-18oz_b153f431-06dc-4e4d-87cf-63f8491c1c47.3d2676c188a2dd475aad0f406ef683e4.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF"
+              alt="Moroccan Rose Shea Sugar Scrub"
+              data-fb-src="https://www.boozyshop.com/cdn/shop/files/tree-hut-shea-sugar-scrub-moroccan-rose-65382169870719.png?v=1745567111&width=900"
+              data-fb-title="MOROCCAN ROSE"
+              data-fb-cat="Exfoliante"
+              onerror="handleRealImageError(this)"
+              class="cutout-product w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" />
+          </div>
+        </button>
+
+        <!-- Tarjeta 2: Cómo Usarlo -->
+        <button type="button" onclick="navigateTo('howto')"
+          class="group relative text-left rounded-[2rem] bg-gradient-to-br from-cream via-[#FFE8E2] to-[#FFD2C7] hover:from-[#FFF4F1] hover:to-[#FFC3B5] border-2 border-coral/35 hover:border-vibrant p-7 sm:p-10 shadow-lg hover:shadow-2xl hover:shadow-coral/20 transition-all duration-300 hover:-translate-y-1 cursor-pointer overflow-hidden flex flex-col justify-between min-h-[280px]">
+          <div class="flex items-start justify-between gap-4 relative z-10">
+            <span class="px-3.5 py-1 rounded-full bg-white/95 text-vibrant text-xs font-extrabold uppercase tracking-wider shadow-xs">
+              02 • Ritual en 4 Pasos
+            </span>
+            <span class="w-12 h-12 rounded-2xl bg-vibrant text-white flex items-center justify-center text-xl font-bold shadow-md group-hover:scale-110 transition-transform">
+              →
+            </span>
+          </div>
+
+          <div class="my-6 pr-28 sm:pr-36 relative z-10">
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-charcoal group-hover:text-vibrant transition-colors">
+              Cómo Usarlo
+            </h2>
+            <p class="text-sm sm:text-base text-charcoal/80 mt-2 leading-relaxed">
+              Aprende el orden correcto para limpiar, exfoliar, afeitar e hidratar tu piel paso a paso con consejos expertos.
+            </p>
+          </div>
+
+          <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-vibrant relative z-10">
+            <span>Ver guía paso a paso</span>
+            <span aria-hidden="true">→</span>
+          </div>
+
+          <div class="absolute bottom-3 right-3 sm:bottom-4 sm:right-5 w-28 h-28 sm:w-36 sm:h-36 flex items-center justify-center pointer-events-none">
+            <img src="https://media.ulta.com/i/ulta/2607525?w=800&h=800&fmt=auto"
+              alt="Vanilla Shea Sugar Scrub"
+              data-fb-src="https://www.boozyshop.com/cdn/shop/files/tree-hut-shea-sugar-scrub-vanilla-510-gr-1776684089.webp?v=1795515427&width=900"
+              data-fb-title="VANILLA SCRUB"
+              data-fb-cat="Exfoliante"
+              onerror="handleRealImageError(this)"
+              class="cutout-product w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" />
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ETAPA 2: SECCIÓN PRODUCTOS (20 PRODUCTOS REALES)
+         ========================================================= -->
+    <section id="view-products" class="hidden view-enter space-y-6 pb-16">
+      <!-- Barra superior de controles -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-3xl border border-coral/20 shadow-sm">
+        <button type="button" onclick="navigateTo('home')"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-peach hover:bg-coral hover:text-white text-vibrant text-xs sm:text-sm font-extrabold transition cursor-pointer">
+          <span>←</span>
+          <span>Inicio</span>
+        </button>
+
+        <div class="text-center">
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-charcoal">Colección Tree Hut (20 Productos)</h2>
+          <p class="text-xs text-charcoal/60 font-medium">Precios oficiales en USD • Proyecto Educativo</p>
+        </div>
+
+        <div class="inline-flex rounded-full bg-cream p-1 border border-coral/20">
+          <button type="button" id="btnModeSingle" onclick="setDisplayMode('single')"
+            class="px-3.5 py-2 rounded-full text-xs font-extrabold bg-vibrant text-white shadow-sm transition cursor-pointer">
+            Uno por Uno
+          </button>
+          <button type="button" id="btnModeGrid" onclick="setDisplayMode('grid')"
+            class="px-3.5 py-2 rounded-full text-xs font-bold text-charcoal/75 hover:text-vibrant transition cursor-pointer">
+            Cuadrícula
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtros por categoría (5 en cada una) -->
+      <div class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar py-1">
+        <button type="button" data-cat="all" onclick="setCategory('all')" class="cat-pill px-4 py-2.5 rounded-full text-xs font-extrabold bg-vibrant text-white shadow-sm transition whitespace-nowrap cursor-pointer">
+          Todos (20)
+        </button>
+        <button type="button" data-cat="scrub" onclick="setCategory('scrub')" class="cat-pill px-4 py-2.5 rounded-full text-xs font-bold bg-white text-charcoal/80 hover:bg-peach border border-coral/20 transition whitespace-nowrap cursor-pointer">
+          Exfoliantes (5)
+        </button>
+        <button type="button" data-cat="butter" onclick="setCategory('butter')" class="cat-pill px-4 py-2.5 rounded-full text-xs font-bold bg-white text-charcoal/80 hover:bg-peach border border-coral/20 transition whitespace-nowrap cursor-pointer">
+          Hidratantes (5)
+        </button>
+        <button type="button" data-cat="shave" onclick="setCategory('shave')" class="cat-pill px-4 py-2.5 rounded-full text-xs font-bold bg-white text-charcoal/80 hover:bg-peach border border-coral/20 transition whitespace-nowrap cursor-pointer">
+          Rasurar (5)
+        </button>
+        <button type="button" data-cat="wash" onclick="setCategory('wash')" class="cat-pill px-4 py-2.5 rounded-full text-xs font-bold bg-white text-charcoal/80 hover:bg-peach border border-coral/20 transition whitespace-nowrap cursor-pointer">
+          Gel de Ducha (5)
+        </button>
+      </div>
+
+      <!-- Modo A: Explorador Uno por Uno -->
+      <div id="singleStage" class="max-w-3xl mx-auto"></div>
+
+      <!-- Modo B: Cuadrícula Responsiva -->
+      <div id="gridStage" class="hidden grid gap-6 sm:gap-7 w-full" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));"></div>
+    </section>
+
+    <!-- =========================================================
+         ETAPA 3: GUÍA INTERACTIVA "CÓMO USARLO" (4 PASOS)
+         ========================================================= -->
+    <section id="view-howto" class="hidden view-enter space-y-8 pb-16">
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-3xl border border-coral/20 shadow-sm">
+        <button type="button" onclick="navigateTo('home')"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-peach hover:bg-coral hover:text-white text-vibrant text-xs sm:text-sm font-extrabold transition cursor-pointer">
+          <span>←</span>
+          <span>Inicio</span>
+        </button>
+
+        <div class="text-center flex-1">
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-charcoal">Ritual Corporal en 4 Pasos</h2>
+          <p class="text-xs text-charcoal/65 font-medium">Selecciona cada etapa para descubrir la técnica recomendada</p>
+        </div>
+
+        <button type="button" onclick="navigateTo('products')"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-cream hover:bg-peach text-charcoal border border-coral/20 text-xs font-extrabold transition cursor-pointer">
+          <span>Ver Productos (20)</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <div id="stepsTabs" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+      <div id="stepCard" class="bg-white rounded-[2rem] border border-coral/20 shadow-xl overflow-hidden"></div>
+    </section>
+
+  </main>
+
+  <!-- Etiqueta flotante permanente -->
+  <div class="fixed bottom-4 right-4 z-40 pointer-events-none select-none">
+    <div class="bg-charcoal/95 backdrop-blur-md text-cream px-4 py-2 rounded-full text-xs font-bold tracking-wide shadow-xl border border-coral/40 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-coral animate-pulse"></span>
+      <span>Proyecto Escolar • Simulación</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VENTANA MODAL DETALLADA DE PRODUCTO (SCROLL TÁCTIL FLUIDO)
+       ========================================================= -->
+  <div id="productModalBackdrop" onclick="if(event.target===this) closeProductModal()"
+    class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center p-3 sm:p-6 bg-charcoal/75 backdrop-blur-md modal-scroll" role="dialog" aria-modal="true">
+    <div class="bg-white w-full max-w-4xl max-h-[92dvh] rounded-[2rem] shadow-2xl border border-coral/25 relative my-auto modal-scroll">
+
+      <button type="button" onclick="closeProductModal()" aria-label="Cerrar ficha"
+        class="sticky top-3 float-right mr-3 mt-3 z-30 w-10 h-10 rounded-full bg-white/95 text-charcoal hover:bg-vibrant hover:text-white border border-coral/25 flex items-center justify-center font-bold shadow-lg transition cursor-pointer">
+        ✕
+      </button>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 clear-both">
+        <!-- Columna izquierda: Envase + Lupa -->
+        <div class="md:col-span-5 bg-gradient-to-b from-peach/70 via-cream to-white p-6 sm:p-7 flex flex-col items-center justify-between gap-4 border-b md:border-b-0 md:border-r border-coral/15">
+          <div class="w-full flex items-center justify-between gap-2">
+            <span id="mBadge" class="px-3.5 py-1 rounded-full bg-white text-vibrant text-xs font-extrabold uppercase tracking-wider shadow-xs"></span>
+            <span id="mPricePill" class="font-mono px-3.5 py-1 rounded-full bg-charcoal text-white text-xs font-bold tracking-wide shadow-xs"></span>
+          </div>
+
+          <div id="mMainImgWrap" class="w-full h-60 sm:h-72 flex items-center justify-center relative my-auto">
+            <img id="mMainImg" src="" alt="Producto Tree Hut"
+              onclick="openZoomLightbox(this.src, document.getElementById('mTitle').textContent)"
+              class="max-h-full max-w-full object-contain transition-all duration-300 cursor-zoom-in" />
+            <button type="button"
+              onclick="openZoomLightbox(document.getElementById('mMainImg').src, document.getElementById('mTitle').textContent)"
+              class="absolute bottom-1 right-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/95 hover:bg-vibrant text-charcoal hover:text-white border border-coral/30 text-xs font-extrabold shadow-md transition cursor-pointer">
+              <span>🔍 Ampliar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Columna derecha: 3 Pestañas informativas -->
+        <div class="md:col-span-7 p-6 sm:p-8 pb-10 flex flex-col justify-between">
+          <div>
+            <p id="mCat" class="text-xs font-extrabold uppercase tracking-[0.16em] text-coral mb-1"></p>
+            <h2 id="mTitle" class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal leading-tight mb-5"></h2>
+
+            <div class="flex flex-wrap gap-2 border-b border-coral/15 pb-3.5 mb-5">
+              <button type="button" data-mtab="uso" onclick="switchModalTab('uso')" class="m-tab-btn px-4 py-2 rounded-full text-xs font-extrabold bg-vibrant text-white shadow-sm transition cursor-pointer">
+                Cómo Usarlo Bien
+              </button>
+              <button type="button" data-mtab="esencia" onclick="switchModalTab('esencia')" class="m-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-peach/80 text-charcoal/80 hover:bg-peach transition cursor-pointer">
+                Información y Beneficios
+              </button>
+              <button type="button" data-mtab="ingredientes" onclick="switchModalTab('ingredientes')" class="m-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-peach/80 text-charcoal/80 hover:bg-peach transition cursor-pointer">
+                Ingredientes Reales
+              </button>
+            </div>
+
+            <div id="mtab-uso" class="m-tab-panel space-y-4 text-sm sm:text-base text-charcoal/90 leading-relaxed"></div>
+            <div id="mtab-esencia" class="m-tab-panel hidden space-y-4 text-sm sm:text-base text-charcoal/90 leading-relaxed"></div>
+            <div id="mtab-ingredientes" class="m-tab-panel hidden space-y-4 text-sm sm:text-base text-charcoal/90 leading-relaxed"></div>
+          </div>
+
+          <div class="mt-8 pt-4 border-t border-coral/15 flex flex-wrap items-center justify-between gap-3">
+            <a href="https://www.instagram.com/theehut.project?lqvp=MWt4c3NvN2wwZWl0Ng==" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-peach hover:bg-vibrant text-vibrant hover:text-white text-xs font-extrabold transition">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>Ver en @theehut.project</span>
+            </a>
+            <span class="text-[11px] font-bold text-charcoal/55 uppercase tracking-wider">
+              Proyecto Escolar • Simulación
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VISOR LIGHTBOX DE ZOOM (LUPA 1x / 1.7x)
+       ========================================================= -->
+  <div id="zoomBackdrop" class="fixed inset-0 z-[60] hidden flex-col items-center justify-between p-4 sm:p-6 bg-charcoal/90 backdrop-blur-md" role="dialog" aria-modal="true">
+    <div class="w-full max-w-5xl flex items-center justify-between gap-3 z-10">
+      <span id="zoomCaption" class="px-4 py-2 rounded-full bg-white/15 text-white text-xs sm:text-sm font-extrabold tracking-wide truncate">
+        Vista Detallada
+      </span>
+      <div class="flex items-center gap-2">
+        <button type="button" id="zoomToggleBtn" onclick="toggleZoomScale()"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-vibrant hover:bg-coral text-white text-xs sm:text-sm font-extrabold shadow-lg transition cursor-pointer">
+          <span>🔍</span>
+          <span id="zoomToggleLabel">Acercar (1.7x)</span>
+        </button>
+        <button type="button" onclick="closeZoomLightbox()" aria-label="Cerrar zoom"
+          class="w-10 h-10 rounded-full bg-white text-charcoal hover:bg-coral hover:text-white font-extrabold flex items-center justify-center shadow-lg transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 w-full max-w-5xl my-4 rounded-3xl bg-cream overflow-auto flex items-center justify-center p-4 sm:p-8 relative">
+      <img id="zoomImg" src="" alt="Vista ampliada" onclick="toggleZoomScale()"
+        class="max-h-[72dvh] max-w-full object-contain transition-transform duration-300 origin-center cursor-zoom-in select-none" />
+    </div>
+
+    <p class="text-[11px] sm:text-xs font-bold text-white/75 tracking-wide text-center">
+      Toca la imagen o el botón superior para alternar entre Vista Normal (1x) y Acercar (1.7x)
+    </p>
+  </div>
+
+  <!-- Pie de página con enlace directo a Instagram y créditos del equipo -->
+  <footer class="py-10 px-4 sm:px-8 border-t border-coral/15 bg-peach/70 text-center space-y-6">
+    <!-- Botón principal a Instagram -->
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a href="https://www.instagram.com/theehut.project?lqvp=MWt4c3NvN2wwZWl0Ng==" target="_blank" rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-vibrant to-coral hover:from-coral hover:to-vibrant text-white text-xs sm:text-sm font-extrabold shadow-md hover:shadow-lg transition cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+        <span>Síguenos en Instagram: @theehut.project</span>
+      </a>
+    </div>
+
+    <!-- Créditos del equipo y números de lista del curso -->
+    <div class="max-w-3xl mx-auto bg-white/90 rounded-3xl border border-coral/20 p-5 sm:p-6 shadow-xs space-y-4">
+      <div class="space-y-1">
+        <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-vibrant block">
+          Realizado por
+        </span>
+        <p class="text-xs text-charcoal/65 font-medium">
+          Integrantes del proyecto y número de lista en el curso
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-left">
+        <div class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-cream border border-coral/15">
+          <span class="text-xs sm:text-sm font-bold text-charcoal">Leidy Scarlent</span>
+          <span class="font-mono px-2.5 py-0.5 rounded-full bg-peach text-vibrant text-xs font-extrabold">#20</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-cream border border-coral/15">
+          <span class="text-xs sm:text-sm font-bold text-charcoal">Adriana Rivero</span>
+          <span class="font-mono px-2.5 py-0.5 rounded-full bg-peach text-vibrant text-xs font-extrabold">#28</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-cream border border-coral/15">
+          <span class="text-xs sm:text-sm font-bold text-charcoal">Genesis Martinez</span>
+          <span class="font-mono px-2.5 py-0.5 rounded-full bg-peach text-vibrant text-xs font-extrabold">#17</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-cream border border-coral/15">
+          <span class="text-xs sm:text-sm font-bold text-charcoal">Loara Inoa</span>
+          <span class="font-mono px-2.5 py-0.5 rounded-full bg-peach text-vibrant text-xs font-extrabold">#11</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-cream border border-coral/15">
+          <span class="text-xs sm:text-sm font-bold text-charcoal">Amy Sharlyn</span>
+          <span class="font-mono px-2.5 py-0.5 rounded-full bg-peach text-vibrant text-xs font-extrabold">#32</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-cream border border-coral/15">
+          <span class="text-xs sm:text-sm font-bold text-charcoal">Idelmo Martes</span>
+          <span class="font-mono px-2.5 py-0.5 rounded-full bg-peach text-vibrant text-xs font-extrabold">#15</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-xs text-charcoal/65 font-semibold">
+      TREE HUT — Proyecto Escolar • Simulación educativa con 20 productos reales y precios oficiales en USD.
+    </p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. CATÁLOGO EXACTO DE 20 PRODUCTOS REALES TREE HUT (5 POR CADA CATEGORÍA)
+    // =========================================================================
+    const PRODUCTS = [
+      // ----------------- EXFOLIANTES (5) — $10.99 USD -----------------
+      {
+        id: 'moroccan-rose-scrub',
+        cat: 'scrub',
+        price: '$10.99 USD',
+        badge: 'Exfoliante',
+        catLabel: 'Exfoliante Corporal • 18 oz (510 g)',
+        title: 'Moroccan Rose Shea Sugar Scrub',
+        shortDesc: 'Azúcar real con aceite de argán marroquí y rosa mosqueta para pulir e iluminar la piel.',
+        img: 'https://i5.walmartimages.com/seo/Tree-Hut-Shea-Sugar-Scrub-Moroccan-Rose-18oz_b153f431-06dc-4e4d-87cf-63f8491c1c47.3d2676c188a2dd475aad0f406ef683e4.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-shea-sugar-scrub-moroccan-rose-65382169870719.png?v=1745567111&width=900',
+        notes: 'Bergamota fresca, rosa marroquí en flor y ámbar cálido.',
+        essence: 'Exfoliante corporal icónico en tarro ancho de tapa redonda. Sus cristales de azúcar real pulen suavemente la piel seca mientras el aceite de argán marroquí y la rosa mosqueta devuelven luminosidad y elasticidad.',
+        benefits: [
+          'Exfoliación física equilibrada con azúcar real que no reseca la piel.',
+          'Suaviza zonas ásperas como codos, rodillas y piernas.',
+          'Fórmula vegana libre de parabenos, sulfatos y donadores de formaldehído.'
+        ],
+        ingredients: [
+          { name: 'Sucrose (Azúcar Real)', desc: 'Cristales naturales que remueven células muertas y estimulan la renovación.' },
+          { name: 'Butyrospermum Parkii (Manteca de Karité Certificada)', desc: 'Hidrata profundamente y fortalece la elasticidad cutánea.' },
+          { name: 'Argania Spinosa & Rosa Canina (Argán y Rosa Mosqueta)', desc: 'Ricos en antioxidantes y ácidos grasos esenciales iluminadores.' },
+          { name: 'Complejo de 6 Aceites Botánicos', desc: 'Aguacate, macadamia, almendra dulce, onagra, cártamo y naranja dulce.' }
+        ],
+        usageSteps: [
+          'Humedece tu piel en la ducha con agua tibia para suavizar la superficie.',
+          'Toma una porción generosa con las manos limpias y aplícala sobre el cuerpo.',
+          'Masajea con movimientos circulares suaves durante 1 a 2 minutos.',
+          'Enjuaga únicamente con agua tibia para mantener la película nutritiva de aceites.'
+        ],
+        expertTip: 'Úsalo 2 a 3 veces por semana antes de rasurarte para evitar vellos encarnados y lograr un acabado uniforme.'
+      },
+      {
+        id: 'vanilla-scrub',
+        cat: 'scrub',
+        price: '$10.99 USD',
+        badge: 'Exfoliante',
+        catLabel: 'Exfoliante Corporal • 18 oz (510 g)',
+        title: 'Vanilla Shea Sugar Scrub',
+        shortDesc: 'Exfoliante cremoso de vainilla con oro coloidal y manteca de karité para suavizar la piel.',
+        img: 'https://media.ulta.com/i/ulta/2607525?w=800&h=800&fmt=auto',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-shea-sugar-scrub-vanilla-510-gr-1776684089.webp?v=1795515427&width=900',
+        notes: 'Vainilla cremosa, sándalo cálido y crema de coco.',
+        essence: 'Exfoliante corporal envolvente enriquecido con extracto natural de vainilla antioxidante y oro coloidal que ayuda a rellenar, calmar y suavizar la piel seca.',
+        benefits: [
+          'Calma la tirantez y deja la piel con tacto aterciopelado.',
+          'El oro coloidal favorece una apariencia más firme y radiante.',
+          'Ideal para combinar en capas con Vanilla Whipped Shea Body Butter.'
+        ],
+        ingredients: [
+          { name: 'Vanilla Planifolia Fruit Extract', desc: 'Extracto natural de vainilla con propiedades antioxidantes.' },
+          { name: 'Colloidal Gold (Oro Coloidal)', desc: 'Aporta elasticidad y luminosidad saludable a la piel.' },
+          { name: 'Sucrose & Butyrospermum Parkii', desc: 'Azúcar real y Manteca de Karité certificada.' }
+        ],
+        usageSteps: [
+          'Aplica sobre la piel húmeda después de limpiar con gel de ducha.',
+          'Masajea en círculos insistiendo en piernas, brazos, rodillas y talones.',
+          'Enjuaga con agua templada y seca con toques suaves.'
+        ],
+        expertTip: 'Mantén el tarro bien cerrado fuera del chorro directo de la ducha para conservar intacta la textura del azúcar.'
+      },
+      {
+        id: 'coco-colada-scrub',
+        cat: 'scrub',
+        price: '$10.99 USD',
+        badge: 'Exfoliante',
+        catLabel: 'Exfoliante Corporal • 18 oz (510 g)',
+        title: 'Coco Colada Shea Sugar Scrub',
+        shortDesc: 'Azúcar real con extracto de piña iluminador y aceite de coco para una piel radiante.',
+        img: 'https://i.ebayimg.com/images/g/D3sAAOSwA71nau7l/s-l1200.jpg',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-shea-sugar-scrub-coco-colada-65382066389375.png?v=1745567089&width=900',
+        notes: 'Crema de coco, piña tropical fresca y leche de coco.',
+        essence: 'Exfoliante tropical con extracto real de piña rico en vitamina C natural y aceite de coco virgen que ilumina y revitaliza la piel opaca.',
+        benefits: [
+          'Enzimas naturales de piña que iluminan y renuevan la piel.',
+          'Acondicionamiento profundo gracias al aceite de coco.',
+          'Prepara la piel para una hidratación uniforme.'
+        ],
+        ingredients: [
+          { name: 'Ananas Sativus (Extracto de Piña)', desc: 'Fuente natural de vitamina C iluminadora.' },
+          { name: 'Cocos Nucifera (Aceite y Cáscara de Coco)', desc: 'Nutren y complementan el pulido natural.' },
+          { name: 'Manteca de Karité & 6 Aceites', desc: 'Restauran la suavidad de la barrera cutánea.' }
+        ],
+        usageSteps: [
+          'Humedece la piel con agua tibia en la ducha.',
+          'Aplica con movimientos circulares ascendentes desde los tobillos hacia los hombros.',
+          'Enjuaga bien con agua tibia.'
+        ],
+        expertTip: 'Combínalo con Coco Colada Foaming Gel Wash para prolongar su aroma tropical durante horas.'
+      },
+      {
+        id: 'vitamin-c-scrub',
+        cat: 'scrub',
+        price: '$10.99 USD',
+        badge: 'Exfoliante',
+        catLabel: 'Exfoliante Corporal • 18 oz (510 g)',
+        title: 'Vitamin C Shea Sugar Scrub',
+        shortDesc: 'Exfoliante iluminador con vitamina C estabilizada, AHA y pomelo rosado.',
+        img: 'https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/tut/tut00340/y/13.jpg',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-shea-sugar-scrub-vitamin-c-65381414502783.png?v=1745566862&width=900',
+        notes: 'Pomelo rosado brillante, jazmín y néctar de durazno.',
+        essence: 'Exfoliante corporal energizante con vitamina C estabilizada y alfa hidroxiácidos (AHA) que ayudan a unificar el tono y devolver luminosidad radiante a la piel.',
+        benefits: [
+          'Vitamina C antioxidante que ilumina y mejora la textura desigual.',
+          'Alfa hidroxiácidos (AHA) que potencian la renovación celular suave.',
+          'Cristales de azúcar real con 6 aceites botánicos hidratantes.'
+        ],
+        ingredients: [
+          { name: 'Ascorbic Acid (Vitamina C)', desc: 'Potente antioxidante que ilumina y unifica el aspecto del tono.' },
+          { name: 'Lactic Acid (AHA)', desc: 'Suaviza la superficie cutánea y aporta luminosidad fresca.' },
+          { name: 'Sucrose & Butyrospermum Parkii', desc: 'Azúcar real y Manteca de Karité certificada.' }
+        ],
+        usageSteps: [
+          'Humedece la piel con agua tibia en la ducha.',
+          'Masajea con movimientos circulares en brazos, piernas y hombros.',
+          'Enjuaga con agua templada y aplica hidratante corporal.'
+        ],
+        expertTip: 'Excelente para revitalizar zonas apagadas como codos, rodillas y escote.'
+      },
+      {
+        id: 'cotton-candy-scrub',
+        cat: 'scrub',
+        price: '$10.99 USD',
+        badge: 'Exfoliante',
+        catLabel: 'Exfoliante Corporal • 18 oz (510 g)',
+        title: 'Cotton Candy Shea Sugar Scrub',
+        shortDesc: 'Exfoliante dulce y suave con extracto de fresa, manteca de karité y azúcar real.',
+        img: 'https://i5.walmartimages.ca/asr/63ebd9d8-db3c-45ba-bdd7-eb0e7d892a00.8211fe150342d1e88a5573bcb767dd5a.jpeg?odnHeight=612&odnWidth=612&odnBg=FFFFFF',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-shea-sugar-scrub-cotton-candy-65382297960831.png?v=1745567141&width=900',
+        notes: 'Algodón de azúcar hilado, fresa dulce y crema batida.',
+        essence: 'Exfoliante corporal divertido e hidratante enriquecido con extracto natural de fresa iluminador, manteca de karité y azúcar real para dejar la piel sedosa.',
+        benefits: [
+          'Extracto de fresa rico en antioxidantes que ilumina y protege.',
+          'Elimina asperezas dejando una sensación ultra suave al tacto.',
+          'Fórmula vegana libre de sulfatos y parabenos.'
+        ],
+        ingredients: [
+          { name: 'Fragaria Vesca (Extracto de Fresa)', desc: 'Rico en antioxidantes y vitaminas iluminadoras.' },
+          { name: 'Sucrose & Butyrospermum Parkii', desc: 'Exfoliación y nutrición profunda en un solo paso.' },
+          { name: 'Complejo de 6 Aceites Naturales', desc: 'Aguacate, macadamia, almendra dulce, onagra, cártamo y naranja.' }
+        ],
+        usageSteps: [
+          'Aplica sobre piel húmeda en la ducha.',
+          'Frota suavemente en círculos durante 1 a 2 minutos.',
+          'Enjuaga bien con agua tibia.'
+        ],
+        expertTip: 'Ideal para preparar la piel antes de aplicar crema corporal perfumada.'
+      },
+
+      // ----------------- HIDRATANTES (5) — $10.99 USD -----------------
+      {
+        id: 'whipped-butter-vanilla',
+        cat: 'butter',
+        price: '$10.99 USD',
+        badge: 'Hidratante',
+        catLabel: 'Manteca Corporal Batida • 8.4 oz (240 g)',
+        title: 'Vanilla Whipped Shea Body Butter',
+        shortDesc: 'Manteca batida ligera tipo mousse con vainilla y oro coloidal para 24h de suavidad.',
+        img: 'https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/tut/tut00763/y/10.jpg',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-whipped-body-butter-vanilla-65379371680127.png?v=1745566492',
+        notes: 'Vainilla tibia, sándalo australiano y crema de coco.',
+        essence: 'Manteca corporal batida con textura ligera tipo mousse que se absorbe rápidamente sin dejar sensación grasosa, ofreciendo hasta 24 horas de hidratación.',
+        benefits: [
+          'Hidratación profunda de larga duración con textura aireada.',
+          'Sella la humedad inmediatamente después de la ducha.',
+          'Suaviza piel seca y deshidratada sin obstruir poros.'
+        ],
+        ingredients: [
+          { name: 'Butyrospermum Parkii (Manteca de Karité Batida)', desc: 'Rica en vitaminas A y E para nutrir y proteger.' },
+          { name: 'Vanilla Planifolia & Colloidal Gold', desc: 'Calman la piel y aportan un brillo satinado.' },
+          { name: 'Carthamus Tinctorius (Aceite de Cártamo)', desc: 'Ayuda a retener la hidratación natural.' }
+        ],
+        usageSteps: [
+          'Sal de la ducha y seca suavemente con toalla dejando la piel ligeramente húmeda.',
+          'Toma una pequeña cantidad de manteca batida (su fórmula es concentrada).',
+          'Extiende con masajes ascendentes hasta que se absorba por completo.'
+        ],
+        expertTip: 'Aplícala dentro de los primeros 3 minutos tras salir de la ducha para atrapar el agua superficial en la piel.'
+      },
+      {
+        id: 'whipped-butter-moroccan-rose',
+        cat: 'butter',
+        price: '$10.99 USD',
+        badge: 'Hidratante',
+        catLabel: 'Manteca Corporal Batida • 8.4 oz (240 g)',
+        title: 'Moroccan Rose Whipped Shea Body Butter',
+        shortDesc: 'Crema batida floral con aceite de argán marroquí y rosa mosqueta revitalizante.',
+        img: 'https://www.treehutshea.com/cdn/shop/files/PDP_TH_MoroccanRose_bodybutter_scent_grande.jpg?v=1793134582',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-whipped-body-butter-moroccan-rose-65379655057791.png?v=1745566526',
+        notes: 'Bergamota, rosa de té marroquí y ámbar cálido.',
+        essence: 'Crema corporal batida enriquecida con aceite de argán marroquí y aceite de rosa mosqueta que restaura la elasticidad y deja un acabado luminoso floral.',
+        benefits: [
+          'Nutre intensamente sin sensación pesada ni pegajosa.',
+          'Aceite de argán y rosa mosqueta que mejoran la firmeza y suavidad.',
+          'Perfuma delicadamente la piel durante todo el día.'
+        ],
+        ingredients: [
+          { name: 'Butyrospermum Parkii (Manteca de Karité)', desc: 'Hidratante botánico profundo rico en ácidos grasos.' },
+          { name: 'Argania Spinosa Kernel Oil (Argán Marroquí)', desc: 'Aporta elasticidad y suavidad inmediata.' },
+          { name: 'Rosa Canina Fruit Oil (Rosa Mosqueta)', desc: 'Rica en antioxidantes que revitalizan el tono.' }
+        ],
+        usageSteps: [
+          'Aplica diariamente sobre la piel limpia y seca o ligeramente húmeda.',
+          'Masajea con movimientos amplios hasta su completa absorción.',
+          'Reaplica en manos, codos y rodillas cuando necesites extra suavidad.'
+        ],
+        expertTip: 'Úsala después de Moroccan Rose Shea Sugar Scrub para duplicar la duración de la fragancia floral.'
+      },
+      {
+        id: 'whipped-butter-tropic-glow',
+        cat: 'butter',
+        price: '$10.99 USD',
+        badge: 'Hidratante',
+        catLabel: 'Manteca Corporal Batida • 8.4 oz (240 g)',
+        title: 'Tropic Glow Whipped Shea Body Butter',
+        shortDesc: 'Crema batida reafirmante con manteca de cupuaçu, extracto de guaraná y karité.',
+        img: 'https://media.ulta.com/i/ulta/2577311?w=800&h=800&fmt=auto',
+        fallbackImg: 'https://cd3c14-whites.akinoncloudcdn.com/products/2025/11/02/59491/11244a1c-2eb7-4c54-8c8a-1cd2725e0a21_size3840x3840_cropCenter.jpg',
+        notes: 'Almendra dulce, ámbar dorado y sándalo australiano.',
+        essence: 'Crema corporal batida icónica formulada con manteca de cupuaçu hidratante, extracto de guaraná energizante y manteca de karité para dejar la piel firme, tersa y luminosa.',
+        benefits: [
+          'Manteca de cupuaçu que ayuda a restaurar la elasticidad cutánea.',
+          'Extracto de guaraná que aporta un aspecto más firme y tonificado.',
+          'Aroma cálido de almendra, ámbar y sándalo de larga duración.'
+        ],
+        ingredients: [
+          { name: 'Theobroma Grandiflorum (Manteca de Cupuaçu)', desc: 'Retiene la humedad y mejora la elasticidad de la piel.' },
+          { name: 'Paullinia Cupana (Extracto de Guaraná)', desc: 'Ayuda a tonificar y revitalizar la apariencia de la piel.' },
+          { name: 'Butyrospermum Parkii (Manteca de Karité)', desc: 'Hidratación profunda sin sensación grasosa.' }
+        ],
+        usageSteps: [
+          'Aplica después de la ducha sobre la piel limpia y ligeramente húmeda.',
+          'Masajea con movimientos circulares ascendentes hasta su total absorción.',
+          'Úsala a diario para mantener un brillo dorado y saludable.'
+        ],
+        expertTip: 'Combínala con Tropic Glow Foaming Gel Wash y Bare Moisturizing Shave Oil para potenciar su aroma.'
+      },
+      {
+        id: 'whipped-butter-watermelon',
+        cat: 'butter',
+        price: '$10.99 USD',
+        badge: 'Hidratante',
+        catLabel: 'Manteca Corporal Batida • 8.4 oz (240 g)',
+        title: 'Watermelon Whipped Shea Body Butter',
+        shortDesc: 'Manteca corporal batida refrescante con extracto de sandía y colágeno vegano.',
+        img: 'https://cd3c14-whites.akinoncloudcdn.com/products/2025/11/02/59495/cbf1f5c2-257f-4cfc-8fd3-877c48dc9c7e_size3840x3840_cropCenter.jpg',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-whipped-body-butter-vanilla-65379371680127.png?v=1745566492',
+        notes: 'Sandía jugosa, ralladura de limón y frambuesa dulce.',
+        essence: 'Manteca corporal batida ligera y refrescante formulada con extracto natural de sandía hidratante, colágeno vegano suavizante y manteca de karité pura.',
+        benefits: [
+          'Extracto de sandía rico en agua y vitaminas que refresca la piel.',
+          'Colágeno vegano que suaviza y aporta flexibilidad inmediata.',
+          'Textura aireada ideal para climas cálidos o uso diario.'
+        ],
+        ingredients: [
+          { name: 'Citrullus Lanatus (Extracto de Sandía)', desc: 'Humectante natural que combate la deshidratación.' },
+          { name: 'Vegan Collagen (Colágeno Vegano)', desc: 'Ayuda a mantener la piel lisa y elástica.' },
+          { name: 'Butyrospermum Parkii (Manteca de Karité)', desc: 'Nutre sin sensación pesada.' }
+        ],
+        usageSteps: [
+          'Aplica después de la ducha sobre la piel limpia y ligeramente húmeda.',
+          'Extiende con masajes circulares hasta su completa absorción.',
+          'Reaplica en brazos y piernas cuando desees frescura.'
+        ],
+        expertTip: 'Excelente opción para hidratar la piel después de tomar el sol o hacer ejercicio.'
+      },
+      {
+        id: 'whipped-butter-coco-colada',
+        cat: 'butter',
+        price: '$10.99 USD',
+        badge: 'Hidratante',
+        catLabel: 'Manteca Corporal Batida • 8.4 oz (240 g)',
+        title: 'Coco Colada Whipped Shea Body Butter',
+        shortDesc: 'Hidratación tropical batida con aceite de coco prensado y extracto de piña.',
+        img: 'https://www.treehutshea.com/cdn/shop/files/Picture5.png?v=1784903319',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-whipped-body-butter-coco-colada-66093419004287.webp?v=1750232579',
+        notes: 'Crema de coco, piña tropical y leche de coco.',
+        essence: 'Manteca corporal batida tropical formulada con aceite de coco prensado y extracto de piña iluminador para nutrir y suavizar la piel reseca.',
+        benefits: [
+          'Aceite de coco que acondiciona y combate la resequedad.',
+          'Extracto de piña con vitamina C natural que aporta brillo.',
+          'Textura ligera que no deja residuos blancos.'
+        ],
+        ingredients: [
+          { name: 'Cocos Nucifera (Aceite de Coco)', desc: 'Suaviza y protege frente a la deshidratación.' },
+          { name: 'Ananas Sativus (Extracto de Piña)', desc: 'Ilumina y revitaliza el aspecto de la piel.' },
+          { name: 'Butyrospermum Parkii (Manteca de Karité)', desc: 'Hidratación profunda de larga duración.' }
+        ],
+        usageSteps: [
+          'Aplica después de bañarte sobre la piel ligeramente húmeda.',
+          'Masajea suavemente en todo el cuerpo poniendo atención en zonas secas.',
+          'Úsala a diario para mantener la suavidad tropical.'
+        ],
+        expertTip: 'Completa el trío Coco Colada junto con el gel de ducha y el exfoliante de azúcar.'
+      },
+
+      // ----------------- RASURAR (5 ACEITES REALES DE AFEITADO) — $11.99 USD -----------------
+      {
+        id: 'shave-oil-tropic-glow',
+        cat: 'shave',
+        price: '$11.99 USD',
+        badge: 'Rasurar',
+        catLabel: 'Aceite Hidratante de Afeitado • 7.7 fl oz (228 ml)',
+        title: 'Tropic Glow Bare Moisturizing Shave Oil',
+        shortDesc: 'Fórmula transparente de gel a aceite para un deslizamiento suave de la cuchilla sin cortes.',
+        img: 'https://cdn.shopify.com/s/files/1/0859/0275/4068/files/tree-hut-bare-moisturizing-shave-oil-tropic-glow-65378762916223.png?v=1745567170&width=800',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-bare-moisturizing-shave-oil-tropic-glow-65378762916223.png?v=1745567170&width=900',
+        notes: 'Almendra dulce, ámbar dorado y sándalo australiano.',
+        essence: 'Fórmula transparente de gel a aceite que maximiza el deslizamiento de la cuchilla para evitar cortes, enrojecimiento y vellos encarnados.',
+        benefits: [
+          'Deslizamiento ultrasuave que protege la piel sensible.',
+          'Fórmula transparente que permite ver cada zona al rasurar.',
+          'Deja las piernas hidratadas con brillo satinado.'
+        ],
+        ingredients: [
+          { name: 'Aceites de Argán, Jojoba y Semilla de Uva', desc: 'Forman una película protectora de alto deslizamiento.' },
+          { name: 'Manteca de Karité & Vitamina E', desc: 'Calman e hidratan tras el paso de la cuchilla.' },
+          { name: 'Glicerina Vegetal', desc: 'Atrae y retiene la humedad.' }
+        ],
+        usageSteps: [
+          'Aplica una capa uniforme sobre la piel mojada (idealmente tras exfoliar).',
+          'Desliza la rasuradora en la dirección del crecimiento del vello sin presionar fuerte.',
+          'Enjuaga la cuchilla con frecuencia y aclara la piel con agua tibia.'
+        ],
+        expertTip: 'Al ser transparente, evita que pases la cuchilla varias veces por el mismo lugar, reduciendo la irritación.'
+      },
+      {
+        id: 'shave-oil-coco-colada',
+        cat: 'shave',
+        price: '$11.99 USD',
+        badge: 'Rasurar',
+        catLabel: 'Aceite Hidratante de Afeitado • 7.7 fl oz (228 ml)',
+        title: 'Coco Colada Bare Moisturizing Shave Oil',
+        shortDesc: 'Aceite hidratante de afeitado con coco y piña que suaviza el vello y protege la piel.',
+        img: 'https://cdn.shopify.com/s/files/1/0859/0275/4068/files/tree-hut-bare-moisturizing-shave-oil-coco-colada-68171406999935.jpg?v=1761139370&width=800',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-bare-moisturizing-shave-oil-coco-colada-68171406999935.jpg?v=1761139370&width=900',
+        notes: 'Crema de coco, piña tropical y leche de coco.',
+        essence: 'Aceite hidratante de afeitado con aceite de coco y extracto de piña que acondiciona el vello y protege la piel para un rasurado cómodo y luminoso.',
+        benefits: [
+          'Suaviza el vello grueso facilitando un corte limpio sin tirones.',
+          'Aceite de coco y karité que hidratan al instante.',
+          'Transparencia total para mayor precisión en rodillas y tobillos.'
+        ],
+        ingredients: [
+          { name: 'Cocos Nucifera & Ananas Sativus', desc: 'Acondicionan y aportan suavidad tropical.' },
+          { name: 'Aceites de Jojoba, Argán y Sésamo', desc: 'Lubricación óptima para la cuchilla.' },
+          { name: 'Manteca de Karité Certificada', desc: 'Mantiene la piel flexible y calmada.' }
+        ],
+        usageSteps: [
+          'Humedece la piel con agua tibia.',
+          'Aplica el aceite de gel en movimientos uniformes.',
+          'Rasura suavemente, enjuaga y seca con toques de toalla.'
+        ],
+        expertTip: 'Ideal para llevar de viaje gracias a su dosificador con seguro antigoteo.'
+      },
+      {
+        id: 'shave-oil-vanilla',
+        cat: 'shave',
+        price: '$11.99 USD',
+        badge: 'Rasurar',
+        catLabel: 'Aceite Hidratante de Afeitado • 7.7 fl oz (228 ml)',
+        title: 'Vanilla Bare Moisturizing Shave Oil',
+        shortDesc: 'Aceite de afeitado nutritivo con vainilla y aceites botánicos para piernas aterciopeladas.',
+        img: 'https://cdn.shopify.com/s/files/1/0859/0275/4068/files/tree-hut-bare-moisturizing-shave-oil-vanilla-68170776838527.jpg?v=1761139461&width=800',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-bare-moisturizing-shave-oil-vanilla-68170776838527.jpg?v=1761139461&width=900',
+        notes: 'Vainilla cremosa, sándalo cálido y crema de coco.',
+        essence: 'Aceite de afeitado nutritivo con extracto natural de vainilla y complejo de aceites vegetales que deja las piernas ultrasuaves y perfumadas.',
+        benefits: [
+          'Evita la descamación y la piel cenicienta tras rasurar.',
+          'Textura concentrada: una pequeña cantidad rinde para toda la pierna.',
+          'Fórmula vegana libre de alcohol y parabenos.'
+        ],
+        ingredients: [
+          { name: 'Vanilla Planifolia Fruit Extract', desc: 'Aporta confort antioxidante y aroma cálido.' },
+          { name: 'Butyrospermum Parkii & Aceite de Argán', desc: 'Nutren intensamente la barrera cutánea.' },
+          { name: 'Vitis Vinifera (Aceite de Semilla de Uva)', desc: 'Ligero y de rápida absorción sin obstruir.' }
+        ],
+        usageSteps: [
+          'Aplica sobre piel mojada frotando entre las manos para activar el aceite.',
+          'Pasa la cuchilla siguiendo la dirección del vello.',
+          'Enjuaga y sella con Vanilla Whipped Shea Body Butter.'
+        ],
+        expertTip: 'No necesitas aplicar jabón encima; el aceite por sí solo brinda toda la lubricación necesaria.'
+      },
+      {
+        id: 'shave-oil-moroccan-rose',
+        cat: 'shave',
+        price: '$11.99 USD',
+        badge: 'Rasurar',
+        catLabel: 'Aceite Hidratante de Afeitado • 7.7 fl oz (228 ml)',
+        title: 'Moroccan Rose Bare Moisturizing Shave Oil',
+        shortDesc: 'Aceite de afeitado con argán marroquí y rosa mosqueta para un rasurado sin irritación.',
+        img: 'https://images.heb.com/is/image/HEBGrocery/008697508-1',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-bare-moisturizing-shave-oil-moroccan-rose-65378886418815.png?v=1745567198&width=900',
+        notes: 'Bergamota fresca, rosa marroquí y ámbar cálido.',
+        essence: 'Aceite de afeitado de gel transparente enriquecido con aceite de argán marroquí y rosa mosqueta que protege la piel delicada y previene los vellos encarnados.',
+        benefits: [
+          'Protege contra la irritación y los puntos rojos tras la cuchilla.',
+          'Aceite de argán y rosa mosqueta que nutren mientras rasuras.',
+          'Acabado sedoso y luminoso sin sensación grasosa.'
+        ],
+        ingredients: [
+          { name: 'Argania Spinosa & Rosa Canina', desc: 'Calman e hidratan la piel recién rasurada.' },
+          { name: 'Aceites de Jojoba, Sésamo y Semilla de Uva', desc: 'Garantizan un deslizamiento limpio y seguro.' },
+          { name: 'Butyrospermum Parkii (Manteca de Karité)', desc: 'Mantiene la barrera cutánea flexible.' }
+        ],
+        usageSteps: [
+          'Humedece la zona a rasurar con agua tibia.',
+          'Distribuye una capa uniforme de aceite con las manos.',
+          'Desliza la rasuradora suavemente y enjuaga con agua tibia.'
+        ],
+        expertTip: 'Combínalo con Moroccan Rose Shea Sugar Scrub antes de rasurar para obtener resultados profesionales.'
+      },
+      {
+        id: 'shave-oil-watermelon',
+        cat: 'shave',
+        price: '$11.99 USD',
+        badge: 'Rasurar',
+        catLabel: 'Aceite Hidratante de Afeitado • 7.7 fl oz (228 ml)',
+        title: 'Watermelon Bare Moisturizing Shave Oil',
+        shortDesc: 'Aceite hidratante de afeitado refrescante con extracto de sandía y colágeno vegano.',
+        img: 'https://medhealthsup.com/wp-content/uploads/2023/04/TH702826_1.jpg',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-bare-moisturizing-shave-oil-watermelon-65378637185407.png?v=1745567142&width=900',
+        notes: 'Sandía jugosa, ralladura de limón y frambuesa dulce.',
+        essence: 'Aceite hidratante de afeitado formulado con extracto natural de sandía, colágeno vegano y aceites botánicos ligeros que calman y refrescan la piel.',
+        benefits: [
+          'Refresca e hidrata mientras facilita el paso suave de la cuchilla.',
+          'Colágeno vegano y extracto de sandía que dejan la piel tersa.',
+          'Fórmula transparente ideal para piernas, axilas y zonas delicadas.'
+        ],
+        ingredients: [
+          { name: 'Citrullus Lanatus & Colágeno Vegano', desc: 'Aportan hidratación ligera y elasticidad.' },
+          { name: 'Aceites de Argán, Jojoba y Semilla de Uva', desc: 'Crean una barrera protectora antideslizante.' },
+          { name: 'Butyrospermum Parkii (Manteca de Karité)', desc: 'Calma la piel tras el afeitado.' }
+        ],
+        usageSteps: [
+          'Aplica sobre piel húmeda antes de pasar la rasuradora.',
+          'Rasura en la dirección del crecimiento del vello.',
+          'Enjuaga con agua tibia y seca con toques de toalla.'
+        ],
+        expertTip: 'Enjuaga las hojas de tu rasuradora con agua tibia entre pasada y pasada para mantenerlas limpias.'
+      },
+
+      // ----------------- GEL DE DUCHA (5) — $9.99 USD -----------------
+      {
+        id: 'foaming-wash-coco',
+        cat: 'wash',
+        price: '$9.99 USD',
+        badge: 'Gel de Ducha',
+        catLabel: 'Gel de Ducha Espumoso • 18 fl oz (532 ml)',
+        title: 'Coco Colada Foaming Gel Wash',
+        shortDesc: 'Limpiador corporal diario con espuma cremosa de coco, piña y aceites botánicos.',
+        img: 'https://cdn.shopify.com/s/files/1/0859/0275/4068/files/tree-hut-foaming-gel-wash-coco-colada-66581382431103.webp?v=1752221964&width=800',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-foaming-gel-wash-coco-colada-66581382431103.webp?v=1752221964&width=900',
+        notes: 'Piña tropical fresca, coco cremoso y brisa de verano.',
+        essence: 'Limpiador corporal diario libre de sulfatos agresivos que crea una espuma rica y cremosa con aceites de aguacate, kiwi y naranja.',
+        benefits: [
+          'Limpia suavemente sin resecar ni alterar el equilibrio natural.',
+          'Espuma abundante con fragancia tropical envolvente.',
+          'Fórmula vegana libre de parabenos y sulfatos.'
+        ],
+        ingredients: [
+          { name: 'Complejo Hidratante de Aceites', desc: 'Aceites de aguacate (Persea Gratissima), kiwi y naranja dulce.' },
+          { name: 'Butyrospermum Parkii (Manteca de Karité)', desc: 'Mantiene la suavidad durante todo el lavado.' },
+          { name: 'Tensioactivos Suaves Sin Sulfatos', desc: 'Respetan la hidratación de todo tipo de piel.' }
+        ],
+        usageSteps: [
+          'Vierte una pequeña cantidad sobre una esponja húmeda o en tus manos.',
+          'Frota sobre todo el cuerpo mojado hasta generar espuma cremosa.',
+          'Enjuaga con abundante agua tibia.'
+        ],
+        expertTip: 'Es el primer paso diario de la rutina antes de exfoliar o afeitar.'
+      },
+      {
+        id: 'foaming-wash-moroccan-rose',
+        cat: 'wash',
+        price: '$9.99 USD',
+        badge: 'Gel de Ducha',
+        catLabel: 'Gel de Ducha Espumoso • 18 fl oz (532 ml)',
+        title: 'Moroccan Rose Foaming Gel Wash',
+        shortDesc: 'Gel de ducha espumoso sin sulfatos con aceite de argán marroquí y rosa mosqueta.',
+        img: 'https://cdn.shopify.com/s/files/1/0859/0275/4068/files/tree-hut-foaming-gel-wash-moroccan-rose-66581219017087.webp?v=1752221970&width=800',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-foaming-gel-wash-moroccan-rose-66581219017087.webp?v=1752221970&width=900',
+        notes: 'Bergamota, rosa marroquí y ámbar cálido.',
+        essence: 'Gel de ducha espumoso enriquecido con aceite de argán marroquí, rosa mosqueta y el complejo hidratante de aceites vegetales para limpiar y nutrir.',
+        benefits: [
+          'Espuma densa y sedosa que limpia sin dejar sensación tirante.',
+          'Enriquecido con aceite de argán y rosa mosqueta revitalizantes.',
+          'Libre de sulfatos (SLS/SLES) y parabenos.'
+        ],
+        ingredients: [
+          { name: 'Argania Spinosa & Rosa Canina', desc: 'Aportan suavidad y brillo natural desde la ducha.' },
+          { name: 'Aceites de Aguacate, Kiwi y Naranja', desc: 'Ricos en vitaminas y antioxidantes hidratantes.' },
+          { name: 'Butyrospermum Parkii (Manteca de Karité)', desc: 'Protege la barrera de humedad cutánea.' }
+        ],
+        usageSteps: [
+          'Aplica sobre la piel húmeda con una esponja o directamente con las manos.',
+          'Masajea en círculos para disfrutar de su espuma perfumada.',
+          'Enjuaga completamente con agua tibia.'
+        ],
+        expertTip: 'Ideal para uso diario tanto por la mañana como antes de dormir.'
+      },
+      {
+        id: 'foaming-wash-tropic-glow',
+        cat: 'wash',
+        price: '$9.99 USD',
+        badge: 'Gel de Ducha',
+        catLabel: 'Gel de Ducha Espumoso • 18 fl oz (532 ml)',
+        title: 'Tropic Glow Foaming Gel Wash',
+        shortDesc: 'Limpiador corporal cremoso con manteca de cupuaçu, guaraná y aceites nutritivos.',
+        img: 'https://cdn.shopify.com/s/files/1/0859/0275/4068/files/tree-hut-foaming-gel-wash-tropic-glow-66580913848703.webp?v=1752221985&width=800',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-foaming-gel-wash-tropic-glow-66580913848703.webp?v=1752221985&width=900',
+        notes: 'Almendra dulce, ámbar dorado y sándalo australiano.',
+        essence: 'Limpiador corporal cremoso formulado con manteca de cupuaçu, extracto de guaraná y aceites nutritivos que dejan la piel limpia, suave y radiante.',
+        benefits: [
+          'Limpia profundamente manteniendo la elasticidad de la piel.',
+          'Contiene extracto de guaraná y manteca de cupuaçu.',
+          'Espuma lujosa con el aroma cálido más popular de la marca.'
+        ],
+        ingredients: [
+          { name: 'Paullinia Cupana & Manteca de Cupuaçu', desc: 'Tonifican y retienen la hidratación natural.' },
+          { name: 'Aceites de Aguacate, Kiwi y Naranja', desc: 'Nutren con antioxidantes naturales.' },
+          { name: 'Manteca de Karité Certificada', desc: 'Suaviza la piel en cada ducha.' }
+        ],
+        usageSteps: [
+          'Dispensa una porción sobre tu esponja de baño mojada.',
+          'Frota sobre todo el cuerpo hasta cubrirlo de espuma cremosa.',
+          'Enjuaga con agua templada.'
+        ],
+        expertTip: 'Combínalo con Tropic Glow Bare Moisturizing Shave Oil para una rutina completa.'
+      },
+      {
+        id: 'foaming-wash-watermelon',
+        cat: 'wash',
+        price: '$9.99 USD',
+        badge: 'Gel de Ducha',
+        catLabel: 'Gel de Ducha Espumoso • 18 fl oz (532 ml)',
+        title: 'Watermelon Foaming Gel Wash',
+        shortDesc: 'Gel de ducha refrescante con extracto natural de sandía, colágeno vegano y aceites.',
+        img: 'https://cdn.shopify.com/s/files/1/0859/0275/4068/files/tree-hut-foaming-gel-wash-watermelon-66581502951807.webp?v=1752221992&width=800',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-foaming-gel-wash-watermelon-66581502951807.webp?v=1752221992&width=900',
+        notes: 'Sandía jugosa, ralladura de limón y frambuesa dulce.',
+        essence: 'Gel de ducha refrescante con extracto natural de sandía, colágeno vegano y aceites de aguacate, kiwi y naranja que revitalizan la piel.',
+        benefits: [
+          'Limpieza fresca y suave ideal después de entrenar o días calurosos.',
+          'Extracto de sandía y colágeno vegano que hidratan sin pesar.',
+          'Fórmula vegana libre de sulfatos agresivos.'
+        ],
+        ingredients: [
+          { name: 'Citrullus Lanatus (Extracto de Sandía)', desc: 'Aporta hidratación ligera y frescura.' },
+          { name: 'Colágeno Vegano & Karité', desc: 'Mantienen la piel flexible y suave.' },
+          { name: 'Aceites de Aguacate, Kiwi y Naranja', desc: 'Complejo nutritivo exclusivo de Tree Hut.' }
+        ],
+        usageSteps: [
+          'Aplica sobre una esponja húmeda y frota para generar espuma.',
+          'Distribuye por todo el cuerpo masajeando suavemente.',
+          'Enjuaga con abundante agua.'
+        ],
+        expertTip: 'Su botella de 18 fl oz (532 ml) ofrece un excelente rendimiento para uso diario.'
+      },
+      {
+        id: 'foaming-wash-vanilla',
+        cat: 'wash',
+        price: '$9.99 USD',
+        badge: 'Gel de Ducha',
+        catLabel: 'Gel de Ducha Espumoso • 18 fl oz (532 ml)',
+        title: 'Vanilla Foaming Gel Wash',
+        shortDesc: 'Gel espumoso cálido con extracto natural de vainilla, oro coloidal y manteca de karité.',
+        img: 'https://cdn.shopify.com/s/files/1/0859/0275/4068/files/tree-hut-foaming-gel-wash-vanilla-66581036892543.webp?v=1752221979&width=800',
+        fallbackImg: 'https://www.boozyshop.com/cdn/shop/files/tree-hut-foaming-gel-wash-vanilla-66581036892543.webp?v=1752221979&width=900',
+        notes: 'Vainilla cremosa, sándalo cálido y crema de coco.',
+        essence: 'Gel de ducha espumoso con extracto natural de vainilla y oro coloidal que limpia delicadamente dejando la piel suave, calmada y luminosa.',
+        benefits: [
+          'Espuma rica y reconfortante que no reseca la piel.',
+          'Extracto de vainilla antioxidante y oro coloidal.',
+          'Base perfecta para construir capas de fragancia cálida.'
+        ],
+        ingredients: [
+          { name: 'Vanilla Planifolia & Oro Coloidal', desc: 'Suavizan y aportan luminosidad saludable.' },
+          { name: 'Aceites de Aguacate, Kiwi y Naranja', desc: 'Hidratan y nutren durante el lavado.' },
+          { name: 'Butyrospermum Parkii (Manteca de Karité)', desc: 'Acondiciona la barrera cutánea.' }
+        ],
+        usageSteps: [
+          'Vierte sobre una esponja húmeda o en las manos.',
+          'Masajea todo el cuerpo hasta formar una espuma abundante.',
+          'Enjuaga con agua tibia y continúa con tu exfoliante o crema favorita.'
+        ],
+        expertTip: 'Usa este gel como primer paso antes de Vanilla Shea Sugar Scrub y Vanilla Whipped Shea Body Butter.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. LOS 4 PASOS DE "CÓMO USARLO"
+    // =========================================================================
+    const RITUAL_STEPS = [
+      {
+        num: 'Paso 01',
+        title: 'Limpiar',
+        subtitle: 'Uso Diario • Base de la Rutina',
+        productId: 'foaming-wash-coco',
+        how: 'Comienza la ducha humedeciendo todo tu cuerpo con agua tibia. Aplica el gel espumoso sobre una esponja o directamente en tus manos y masajea suavemente para limpiar sin resecar la piel.',
+        tip: 'Evita el agua excesivamente caliente para proteger los aceites naturales de tu barrera cutánea.'
+      },
+      {
+        num: 'Paso 02',
+        title: 'Exfoliar',
+        subtitle: '2 a 3 veces por semana • Renovación',
+        productId: 'moroccan-rose-scrub',
+        how: 'Sobre la piel húmeda, aplica una porción de Shea Sugar Scrub con movimientos circulares suaves. Insiste en codos, rodillas, piernas y talones, y enjuaga solo con agua tibia.',
+        tip: 'No vuelvas a aplicar jabón después del exfoliante para que los aceites nutritivos permanezcan en tu piel.'
+      },
+      {
+        num: 'Paso 03',
+        title: 'Afeitar',
+        subtitle: 'Cuando lo necesites • Deslizamiento Suave',
+        productId: 'shave-oil-tropic-glow',
+        how: 'Con la piel ya exfoliada y mojada, distribuye una capa fina de Bare Moisturizing Shave Oil. Desliza la cuchilla en la dirección del crecimiento del vello y enjuaga.',
+        tip: 'Al ser un aceite transparente, te permite ver exactamente por dónde pasas la cuchilla sin repetir zonas.'
+      },
+      {
+        num: 'Paso 04',
+        title: 'Hidratar',
+        subtitle: 'Todos los días • Sellar la Humedad',
+        productId: 'whipped-butter-vanilla',
+        how: 'Al salir de la ducha, seca tu cuerpo con toques suaves dejando la piel ligeramente húmeda. Aplica Whipped Shea Body Butter con masajes ascendentes hasta absorber.',
+        tip: 'Aplicar la manteca dentro de los primeros 3 minutos tras bañarte multiplica la retención de hidratación.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. MANEJO LIMPIO DE ERRORES DE IMAGEN (URL ALTERNATIVA REAL + FALLBACK TEXTO)
+    // =========================================================================
+    function handleRealImageError(img) {
+      if (!img) return;
+      const attempt = parseInt(img.dataset.retryAttempt || '0', 10);
+
+      if (attempt === 0 && img.dataset.fbSrc && img.src !== img.dataset.fbSrc) {
+        img.dataset.retryAttempt = '1';
+        img.src = img.dataset.fbSrc;
+        return;
+      }
+
+      if (attempt <= 1 && img.src.includes('?')) {
+        img.dataset.retryAttempt = '2';
+        img.src = img.src.split('?')[0];
+        return;
+      }
+
+      if (attempt < 3) {
+        img.dataset.retryAttempt = '3';
+        const title = img.dataset.fbTitle || img.alt || 'TREE HUT';
+        const cat = img.dataset.fbCat || 'Producto Original';
+        const badge = document.createElement('div');
+        badge.className = 'w-full h-full min-h-[110px] rounded-2xl bg-white/95 border border-coral/25 p-4 flex flex-col items-center justify-center text-center shadow-xs';
+        badge.innerHTML = `
+          <span class="font-display text-sm sm:text-base font-extrabold tracking-widest text-vibrant uppercase">TREE HUT</span>
+          <span class="text-xs sm:text-sm font-bold text-charcoal mt-1 leading-snug">${title}</span>
+          <span class="font-mono text-[10px] font-semibold text-coral uppercase tracking-wider mt-1">${cat}</span>
+        `;
+        img.replaceWith(badge);
+      }
+    }
+
+    // =========================================================================
+    // 4. ESTADO Y NAVEGACIÓN PROGRESIVA EN 3 ETAPAS
+    // =========================================================================
+    const state = {
+      view: 'home',
+      mode: 'single',
+      category: 'all',
+      singleIdx: 0,
+      activeStep: 0,
+      zoomed: false
+    };
+
+    function getFilteredProducts() {
+      if (state.category === 'all') return PRODUCTS;
+      return PRODUCTS.filter(p => p.cat === state.category);
+    }
+
+    function navigateTo(viewName) {
+      state.view = viewName;
+      ['home', 'products', 'howto'].forEach(v => {
+        const sec = document.getElementById('view-' + v);
+        const btn = document.getElementById('nav-' + v);
+        if (sec) sec.classList.toggle('hidden', v !== viewName);
+        if (btn) {
+          if (v === viewName) {
+            btn.className = 'px-3.5 py-2 rounded-full text-xs font-extrabold bg-vibrant text-white shadow-sm transition cursor-pointer';
+          } else {
+            btn.className = 'px-3.5 py-2 rounded-full text-xs font-bold text-charcoal/75 hover:bg-peach hover:text-vibrant transition cursor-pointer';
+          }
+        }
+      });
+
+      if (viewName === 'products') renderProductsSection();
+      if (viewName === 'howto') renderHowToSection();
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function setDisplayMode(mode) {
+      state.mode = mode;
+      const btnSingle = document.getElementById('btnModeSingle');
+      const btnGrid = document.getElementById('btnModeGrid');
+      if (btnSingle && btnGrid) {
+        if (mode === 'single') {
+          btnSingle.className = 'px-3.5 py-2 rounded-full text-xs font-extrabold bg-vibrant text-white shadow-sm transition cursor-pointer';
+          btnGrid.className = 'px-3.5 py-2 rounded-full text-xs font-bold text-charcoal/75 hover:text-vibrant transition cursor-pointer';
+        } else {
+          btnGrid.className = 'px-3.5 py-2 rounded-full text-xs font-extrabold bg-vibrant text-white shadow-sm transition cursor-pointer';
+          btnSingle.className = 'px-3.5 py-2 rounded-full text-xs font-bold text-charcoal/75 hover:text-vibrant transition cursor-pointer';
+        }
+      }
+      renderProductsSection();
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      state.singleIdx = 0;
+      document.querySelectorAll('.cat-pill').forEach(pill => {
+        if (pill.dataset.cat === cat) {
+          pill.className = 'cat-pill px-4 py-2.5 rounded-full text-xs font-extrabold bg-vibrant text-white shadow-sm transition whitespace-nowrap cursor-pointer';
+        } else {
+          pill.className = 'cat-pill px-4 py-2.5 rounded-full text-xs font-bold bg-white text-charcoal/80 hover:bg-peach border border-coral/20 transition whitespace-nowrap cursor-pointer';
+        }
+      });
+      renderProductsSection();
+    }
+
+    function stepSingleProduct(delta) {
+      const list = getFilteredProducts();
+      if (!list.length) return;
+      state.singleIdx = (state.singleIdx + delta + list.length) % list.length;
+      renderSingleProduct();
+    }
+
+    function renderProductsSection() {
+      const singleStage = document.getElementById('singleStage');
+      const gridStage = document.getElementById('gridStage');
+      if (!singleStage || !gridStage) return;
+
+      if (state.mode === 'single') {
+        singleStage.classList.remove('hidden');
+        gridStage.classList.add('hidden');
+        renderSingleProduct();
+      } else {
+        singleStage.classList.add('hidden');
+        gridStage.classList.remove('hidden');
+        renderGridProducts();
+      }
+    }
+
+    function renderSingleProduct() {
+      const list = getFilteredProducts();
+      const stage = document.getElementById('singleStage');
+      if (!stage) return;
+
+      if (!list.length) {
+        stage.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-charcoal/70">No hay productos en esta categoría.</div>';
+        return;
+      }
+      if (state.singleIdx >= list.length) state.singleIdx = 0;
+      const p = list[state.singleIdx];
+
+      stage.innerHTML = `
+        <div class="bg-white rounded-[2rem] border border-coral/20 shadow-xl overflow-hidden">
+          <!-- Barra superior: Anterior / Contador / Siguiente -->
+          <div class="flex items-center justify-between px-5 sm:px-8 py-4 bg-peach/65 border-b border-coral/15">
+            <button type="button" onclick="stepSingleProduct(-1)"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-vibrant text-charcoal hover:text-white border border-coral/25 text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer">
+              <span>←</span>
+              <span>Anterior</span>
+            </button>
+
+            <span class="font-mono px-4 py-1.5 rounded-full bg-white text-vibrant text-xs sm:text-sm font-bold border border-coral/20">
+              ${state.singleIdx + 1} / ${list.length}
+            </span>
+
+            <button type="button" onclick="stepSingleProduct(1)"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-vibrant text-charcoal hover:text-white border border-coral/25 text-xs sm:text-sm font-extrabold shadow-xs transition cursor-pointer">
+              <span>Siguiente</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="p-6 sm:p-10 space-y-5">
+            <!-- Categoría y Precio Oficial -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span class="px-3.5 py-1 rounded-full bg-peach text-vibrant text-xs font-extrabold uppercase tracking-wider">
+                ${p.badge} • ${p.catLabel}
+              </span>
+              <span class="font-mono px-4 py-1.5 rounded-full bg-charcoal text-white text-xs sm:text-sm font-bold tracking-wide shadow-xs">
+                ${p.price}
+              </span>
+            </div>
+
+            <!-- Imagen real única del envase con botón 🔍 Ampliar -->
+            <div class="relative w-full h-72 sm:h-96 rounded-3xl bg-gradient-to-b from-peach/75 to-cream border border-coral/15 flex items-center justify-center p-6 overflow-hidden">
+              <img src="${p.img}" alt="${p.title}"
+                onclick="openZoomLightbox(this.currentSrc || this.src, '${p.title.replace(/'/g, "\\'")}')"
+                data-fb-src="${p.fallbackImg || ''}"
+                data-fb-title="${p.title}" data-fb-cat="${p.price}"
+                onerror="handleRealImageError(this)"
+                class="max-h-full max-w-full object-contain cutout-product transition-transform duration-300 hover:scale-105 cursor-zoom-in" />
+
+              <button type="button"
+                onclick="const im = this.parentElement.querySelector('img'); openZoomLightbox((im && (im.currentSrc || im.src)) || '${p.img}', '${p.title.replace(/'/g, "\\'")}')"
+                class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/95 hover:bg-vibrant text-charcoal hover:text-white border border-coral/30 text-xs font-extrabold shadow-md transition cursor-pointer">
+                <span>🔍 Ampliar</span>
+              </button>
+            </div>
+
+            <!-- Título, descripción corta y botón de ficha -->
+            <div class="pt-1 text-center space-y-4">
+              <div class="max-w-xl mx-auto">
+                <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal">${p.title}</h3>
+                <p class="text-xs sm:text-sm text-charcoal/75 mt-2 leading-relaxed">${p.shortDesc}</p>
+              </div>
+
+              <button type="button" onclick="openProductModal('${p.id}')"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-vibrant to-coral hover:from-coral hover:to-vibrant text-white text-sm sm:text-base font-extrabold shadow-lg shadow-vibrant/25 transition-all cursor-pointer">
+                <span>Ver Ficha Completa</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGridProducts() {
+      const list = getFilteredProducts();
+      const grid = document.getElementById('gridStage');
+      if (!grid) return;
+
+      grid.innerHTML = list.map(p => {
+        return `
+          <article onclick="openProductModal('${p.id}')"
+            class="group bg-white rounded-3xl border border-coral/20 hover:border-vibrant shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden flex flex-col cursor-pointer w-full">
+            <div class="relative w-full aspect-square bg-peach/65 p-5 flex items-center justify-center overflow-hidden">
+              <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-white/95 text-vibrant text-[11px] font-extrabold uppercase tracking-wider shadow-xs">
+                ${p.badge}
+              </span>
+              <span class="font-mono absolute top-3 right-3 z-10 px-3 py-1 rounded-full bg-charcoal text-white text-[11px] font-bold shadow-xs">
+                ${p.price}
+              </span>
+              <img src="${p.img}" alt="${p.title}" loading="lazy"
+                data-fb-src="${p.fallbackImg || ''}"
+                data-fb-title="${p.title}" data-fb-cat="${p.price}"
+                onerror="handleRealImageError(this)"
+                class="max-h-full max-w-full object-contain cutout-product group-hover:scale-105 transition-transform duration-300" />
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between text-center space-y-2">
+              <h3 class="font-display text-lg font-extrabold text-charcoal group-hover:text-vibrant transition-colors leading-snug">
+                ${p.title}
+              </h3>
+              <p class="text-xs font-extrabold text-coral group-hover:text-vibrant pt-1">
+                Ver Ficha Completa →
+              </p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. SECCIÓN "CÓMO USARLO" (4 PASOS)
+    // =========================================================================
+    function selectRitualStep(idx) {
+      state.activeStep = idx;
+      renderHowToSection();
+    }
+
+    function renderHowToSection() {
+      const tabsEl = document.getElementById('stepsTabs');
+      const cardEl = document.getElementById('stepCard');
+      if (!tabsEl || !cardEl) return;
+
+      tabsEl.innerHTML = RITUAL_STEPS.map((st, idx) => {
+        const active = idx === state.activeStep;
+        return `
+          <button type="button" onclick="selectRitualStep(${idx})"
+            class="text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${active ? 'bg-vibrant text-white border-vibrant shadow-lg' : 'bg-white text-charcoal border-coral/20 hover:border-coral'}">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider block ${active ? 'text-white/80' : 'text-coral'}">${st.num}</span>
+            <span class="font-display text-base sm:text-lg font-extrabold block mt-0.5">${st.title}</span>
+          </button>
+        `;
+      }).join('');
+
+      const step = RITUAL_STEPS[state.activeStep];
+      const prod = PRODUCTS.find(p => p.id === step.productId) || PRODUCTS[0];
+
+      cardEl.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-5 bg-peach/70 p-6 sm:p-8 flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-coral/15">
+            <div class="w-full h-[270px] sm:h-[300px] flex items-center justify-center overflow-hidden">
+              <img src="${prod.img}" alt="${prod.title}"
+                data-fb-src="${prod.fallbackImg || ''}"
+                data-fb-title="${prod.title}" data-fb-cat="${prod.price}"
+                onerror="handleRealImageError(this)"
+                class="max-h-full max-w-full object-contain cutout-product" />
+            </div>
+            <span class="mt-3 px-3.5 py-1 rounded-full bg-white text-vibrant text-xs font-extrabold border border-coral/20 text-center">
+              Recomendado: ${prod.title}
+            </span>
+          </div>
+
+          <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3.5 py-1 rounded-full bg-peach text-vibrant text-xs font-extrabold uppercase tracking-wider">
+                  ${step.num} • ${step.subtitle}
+                </span>
+                <span class="font-mono px-3 py-1 rounded-full bg-charcoal text-white text-xs font-bold">
+                  ${prod.price}
+                </span>
+              </div>
+
+              <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal">${step.title}</h3>
+              <p class="text-sm sm:text-base text-charcoal/85 leading-relaxed">${step.how}</p>
+
+              <div class="rounded-2xl bg-cream border-l-4 border-coral p-4 text-xs sm:text-sm text-charcoal/85">
+                <strong class="text-vibrant block mb-1">Consejo Experto Tree Hut:</strong>
+                ${step.tip}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button type="button" onclick="openProductModal('${prod.id}')"
+                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-vibrant to-coral text-white text-xs sm:text-sm font-extrabold shadow-md hover:shadow-lg transition cursor-pointer">
+                <span>Ver Ficha Completa del Producto</span>
+                <span>→</span>
+              </button>
+
+              ${state.activeStep < RITUAL_STEPS.length - 1 ? `
+                <button type="button" onclick="selectRitualStep(${state.activeStep + 1})"
+                  class="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-full bg-peach hover:bg-coral hover:text-white text-vibrant text-xs sm:text-sm font-extrabold transition cursor-pointer">
+                  <span>Siguiente Paso</span>
+                  <span>→</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. VENTANA MODAL DETALLADA DE PRODUCTO
+    // =========================================================================
+    function openProductModal(productId) {
+      const p = PRODUCTS.find(item => item.id === productId);
+      if (!p) return;
+
+      const mBadge = document.getElementById('mBadge');
+      const mPricePill = document.getElementById('mPricePill');
+      const mCat = document.getElementById('mCat');
+      const mTitle = document.getElementById('mTitle');
+
+      if (mBadge) mBadge.textContent = p.badge;
+      if (mPricePill) mPricePill.textContent = p.price;
+      if (mCat) mCat.textContent = p.catLabel;
+      if (mTitle) mTitle.textContent = p.title;
+
+      const wrap = document.getElementById('mMainImgWrap');
+      if (wrap) {
+        wrap.innerHTML = `
+          <img id="mMainImg" src="${p.img}" alt="${p.title}"
+            data-fb-src="${p.fallbackImg || ''}"
+            data-fb-title="${p.title}" data-fb-cat="${p.price}"
+            onerror="handleRealImageError(this)"
+            onclick="openZoomLightbox(this.currentSrc || this.src, '${p.title.replace(/'/g, "\\'")}')"
+            class="max-h-full max-w-full object-contain cutout-product transition-all duration-300 cursor-zoom-in" />
+          <button type="button"
+            onclick="const im = document.getElementById('mMainImg'); openZoomLightbox((im && (im.currentSrc || im.src)) || '${p.img}', '${p.title.replace(/'/g, "\\'")}')"
+            class="absolute bottom-1 right-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/95 hover:bg-vibrant text-charcoal hover:text-white border border-coral/30 text-xs font-extrabold shadow-md transition cursor-pointer">
+            <span>🔍 Ampliar</span>
+          </button>
+        `;
+      }
+
+      const usoPanel = document.getElementById('mtab-uso');
+      if (usoPanel) {
+        usoPanel.innerHTML = `
+          <div class="space-y-3">
+            ${p.usageSteps.map((stepText, i) => `
+              <div class="flex items-start gap-3 bg-cream p-3.5 rounded-2xl border border-coral/15">
+                <span class="w-6 h-6 rounded-full bg-vibrant text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                <p class="text-sm text-charcoal/90">${stepText}</p>
+              </div>
+            `).join('')}
+          </div>
+          <div class="rounded-2xl bg-peach/80 border-l-4 border-vibrant p-4 text-xs sm:text-sm text-charcoal">
+            <strong class="text-vibrant block mb-1">Consejo Experto:</strong>
+            ${p.expertTip}
+          </div>
+        `;
+      }
+
+      const esenciaPanel = document.getElementById('mtab-esencia');
+      if (esenciaPanel) {
+        esenciaPanel.innerHTML = `
+          <div class="rounded-2xl bg-cream border-l-4 border-coral p-4 text-xs sm:text-sm">
+            <strong class="text-vibrant">Notas Aromáticas:</strong> ${p.notes}
+          </div>
+          <p>${p.essence}</p>
+          <ul class="space-y-2 pt-1">
+            ${p.benefits.map(b => `
+              <li class="flex items-start gap-2 text-sm">
+                <span class="text-vibrant font-extrabold">✓</span>
+                <span>${b}</span>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+      }
+
+      const ingPanel = document.getElementById('mtab-ingredientes');
+      if (ingPanel) {
+        ingPanel.innerHTML = `
+          <div class="space-y-3">
+            ${p.ingredients.map(ing => `
+              <div class="p-3.5 rounded-2xl bg-cream border border-coral/15">
+                <strong class="text-vibrant text-sm block">${ing.name}</strong>
+                <span class="text-xs sm:text-sm text-charcoal/80">${ing.desc}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      switchModalTab('uso');
+      const backdrop = document.getElementById('productModalBackdrop');
+      if (backdrop) {
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+        backdrop.scrollTop = 0;
+      }
+    }
+
+    function closeProductModal() {
+      const backdrop = document.getElementById('productModalBackdrop');
+      if (backdrop) {
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
+    }
+
+    function switchModalTab(tabKey) {
+      document.querySelectorAll('.m-tab-btn').forEach(btn => {
+        if (btn.dataset.mtab === tabKey) {
+          btn.className = 'm-tab-btn px-4 py-2 rounded-full text-xs font-extrabold bg-vibrant text-white shadow-sm transition cursor-pointer';
+        } else {
+          btn.className = 'm-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-peach/80 text-charcoal/80 hover:bg-peach transition cursor-pointer';
+        }
+      });
+      document.querySelectorAll('.m-tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== 'mtab-' + tabKey);
+      });
+    }
+
+    // =========================================================================
+    // 7. VISOR LIGHTBOX DE ZOOM (LUPA 1x / 1.7x)
+    // =========================================================================
+    function openZoomLightbox(src, caption) {
+      state.zoomed = false;
+      const backdrop = document.getElementById('zoomBackdrop');
+      const img = document.getElementById('zoomImg');
+      const cap = document.getElementById('zoomCaption');
+      const label = document.getElementById('zoomToggleLabel');
+
+      if (cap) cap.textContent = caption || 'Vista Detallada';
+      if (img) {
+        img.src = src;
+        img.style.transform = 'scale(1)';
+        img.classList.remove('cursor-zoom-out');
+        img.classList.add('cursor-zoom-in');
+      }
+      if (label) label.textContent = 'Acercar (1.7x)';
+      if (backdrop) {
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      }
+    }
+
+    function toggleZoomScale() {
+      state.zoomed = !state.zoomed;
+      const img = document.getElementById('zoomImg');
+      const label = document.getElementById('zoomToggleLabel');
+      if (img && label) {
+        if (state.zoomed) {
+          img.style.transform = 'scale(1.7)';
+          img.classList.remove('cursor-zoom-in');
+          img.classList.add('cursor-zoom-out');
+          label.textContent = 'Vista Normal (1x)';
+        } else {
+          img.style.transform = 'scale(1)';
+          img.classList.remove('cursor-zoom-out');
+          img.classList.add('cursor-zoom-in');
+          label.textContent = 'Acercar (1.7x)';
+        }
+      }
+    }
+
+    function closeZoomLightbox() {
+      const backdrop = document.getElementById('zoomBackdrop');
+      if (backdrop) {
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
+    }
+
+    // =========================================================================
+    // 8. TECLA ESCAPE Y ARRANQUE SEGURO DEL DOM
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeZoomLightbox();
+        closeProductModal();
+      }
+    });
+
+    function initApp() {
+      navigateTo('home');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
